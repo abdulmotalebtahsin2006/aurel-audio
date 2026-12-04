@@ -7,6 +7,10 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import type { Group, PerspectiveCamera } from 'three'
 import HeadphoneModel from '../scenes/HeadphoneModel'
 import { aurelOneFeatures, type AurelFeature } from '../data/aurelOneFeatures'
+import { products } from '../data/products'
+import { useAurelStore } from '../store/cartStore'
+import { Link } from 'react-router-dom'
+import { Heart, ShoppingBag } from 'lucide-react'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -23,6 +27,10 @@ export default function CinematicExperience() {
   const modelRef = useRef<Group>(null)
   const cameraRef = useRef<PerspectiveCamera | null>(null)
   const [activeFeature, setActiveFeature] = useState<AurelFeature | null>(null)
+  const addToCart = useAurelStore((state) => state.addToCart)
+  const toggleWishlist = useAurelStore((state) => state.toggleWishlist)
+  const isSaved = useAurelStore((state) => state.wishlist.some((item) => item.id === 'aurel-one'))
+  const [actionMessage, setActionMessage] = useState('')
   const [exploreMode, setExploreMode] = useState(false)
   const [tourIndex, setTourIndex] = useState<number | null>(null)
   const tourTimer = useRef<number | null>(null)
@@ -157,7 +165,13 @@ export default function CinematicExperience() {
         <button type="button" className="glass-control" onClick={startTour}><RotateCcw size={15} /> Guided feature tour</button>
         <button type="button" className="glass-control" onClick={() => setExploreMode(true)}><span className="rotate-symbol">↻</span> 360° explore</button>
       </div>
-      <div className="cinematic-bottomline"><span>DRAG TO ROTATE WHEN EXPLORATION IS ACTIVE</span><span>SCROLL JOURNEY <b>01—06</b></span></div>
+      <div className="cinematic-product-actions">
+        <button type="button" onClick={() => { addToCart(products[0]); setActionMessage('Aurel One added to your bag') }}><ShoppingBag size={15}/> Add to bag</button>
+        <button type="button" className={isSaved ? 'is-saved' : ''} onClick={() => { toggleWishlist(products[0]); setActionMessage(isSaved ? 'Removed from your wishlist' : 'Aurel One saved to your wishlist') }}><Heart size={15} fill={isSaved ? 'currentColor' : 'none'}/> {isSaved ? 'Saved' : 'Save'}</button>
+        <Link to="/products">Explore products <ArrowRight size={15}/></Link>
+        <span className="cinematic-action-message" aria-live="polite">{actionMessage}</span>
+      </div>
+      <div className="cinematic-bottomline"><span>DRAG TO ROTATE WHEN EXPLORATION IS ACTIVE</span><span>MODEL 01 / 06 <b>AUREL ONE</b></span></div>
 
       {showPanel && activeFeature && (
         <div className="feature-panel" role="dialog" aria-modal="true" aria-labelledby="feature-title">
