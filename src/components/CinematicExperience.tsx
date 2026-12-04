@@ -21,46 +21,93 @@ function CameraBridge({ onReady }: { onReady: (camera: PerspectiveCamera) => voi
   return null
 }
 
+const choreography = [
+  { label: 'THE EVERYDAY ICON', caption: 'A considered everyday headphone concept.', move: 'A slow, full rotation and a close look at the earcup form.' },
+  { label: 'THE STUDIO ESSENTIAL', caption: 'A focused design concept for attentive listening.', move: 'A measured technical turn that reveals the frame and earcup construction.' },
+  { label: 'MADE TO MOVE', caption: 'A lighter, more portable headphone concept.', move: 'A gentle floating movement with a light, weightless turn.' },
+  { label: 'FEEL THE MOMENT', caption: 'A bold design concept for immersive entertainment.', move: 'A more expressive rotation with a close look at the outer earcups.' },
+  { label: 'INSIDE THE GAME', caption: 'A gaming-focused headphone design concept.', move: 'A forward-facing reveal that brings the microphone detail into view.' },
+  { label: 'THE LISTENING ROOM', caption: 'An open-back design concept for dedicated listening.', move: 'A slower final rotation with attention on the open-back inspired detailing.' },
+]
+
 export default function CinematicExperience() {
   const sectionRef = useRef<HTMLElement>(null)
-  const modelRef = useRef<Group>(null)
+  const modelRefs = useRef<Array<Group | null>>(Array.from({ length: products.length }, () => null))
   const cameraRef = useRef<PerspectiveCamera | null>(null)
+  const [activeIndex, setActiveIndex] = useState(0)
   const [activeFeature, setActiveFeature] = useState<AurelFeature | null>(null)
-  const addToCart = useAurelStore((state) => state.addToCart)
-  const toggleWishlist = useAurelStore((state) => state.toggleWishlist)
-  const isSaved = useAurelStore((state) => state.wishlist.some((item) => item.id === 'aurel-one'))
   const [actionMessage, setActionMessage] = useState('')
   const [exploreMode, setExploreMode] = useState(false)
   const [tourIndex, setTourIndex] = useState<number | null>(null)
+  const [modelsReady, setModelsReady] = useState(false)
   const tourTimer = useRef<number | null>(null)
   const scrollContext = useRef<gsap.Context | null>(null)
+  const addToCart = useAurelStore((state) => state.addToCart)
+  const toggleWishlist = useAurelStore((state) => state.toggleWishlist)
+  const activeProduct = products[activeIndex]
+  const activeFeatures = aurelOneFeatures
+  const activeFeatureIndex = activeFeature ? activeFeatures.findIndex((feature) => feature.id === activeFeature.id) : -1
+  const isSaved = useAurelStore((state) => state.wishlist.some((item) => item.id === activeProduct.id))
 
   const handleCameraReady = useCallback((camera: PerspectiveCamera) => {
     cameraRef.current = camera
   }, [])
 
-  const setupScrollAnimation = useCallback((group: Group) => {
-    if (!sectionRef.current || scrollContext.current) return
+  const handleModelReady = useCallback((index: number, group: Group) => {
+    modelRefs.current[index] = group
+    if (modelRefs.current.every(Boolean)) setModelsReady(true)
+  }, [])
+
+  useLayoutEffect(() => {
+    if (!modelsReady || !sectionRef.current || scrollContext.current) return
     scrollContext.current = gsap.context(() => {
       const timeline = gsap.timeline({
         scrollTrigger: {
-          id: 'aurel-one-cinematic',
+          id: 'aurel-six-model-journey',
           trigger: sectionRef.current,
           start: 'top top',
-          end: '+=1550',
+          end: '+=4800',
           pin: true,
           scrub: 1,
           anticipatePin: 1,
           invalidateOnRefresh: true,
+          onUpdate: (self) => {
+            const nextIndex = Math.min(products.length - 1, Math.floor(self.progress * products.length))
+            setActiveIndex((current) => current === nextIndex ? current : nextIndex)
+          },
         },
       })
-      timeline
-        .fromTo(group.position, { y: -0.42 }, { y: 0.12, duration: 1, ease: 'none' }, 0)
-        .fromTo(group.rotation, { y: -0.38, x: 0.08 }, { y: Math.PI * 2, x: 0.02, duration: 3, ease: 'none' }, 0)
-        .fromTo(group.scale, { x: 0.78, y: 0.78, z: 0.78 }, { x: 1.02, y: 1.02, z: 1.02, duration: 1.5, ease: 'none' }, 0)
-        .to(group.position, { x: 1.35, duration: 0.8, ease: 'none' }, 2.35)
+
+      modelRefs.current.forEach((model, index) => {
+        if (!model) return
+        const start = index * 1.95
+        gsap.set(model.position, { x: index === 0 ? 0 : 5.4, y: index === 0 ? -0.12 : 0.22, z: 0 })
+        gsap.set(model.rotation, { x: 0.04, y: index % 2 === 0 ? -0.35 : 0.35, z: 0 })
+        gsap.set(model.scale, { x: 0.86, y: 0.86, z: 0.86 })
+
+        timeline.fromTo(model.position,
+          { x: index === 0 ? 0 : 5.4, y: index === 0 ? -0.12 : 0.22, z: 0 },
+          { x: 0, y: index === 2 ? 0.12 : 0, z: 0, duration: 0.62, ease: 'power2.out' }, start)
+        timeline.to(model.scale,
+          { x: index === 2 ? 0.82 : index === 5 ? 1.02 : 0.96, y: index === 2 ? 0.82 : index === 5 ? 1.02 : 0.96, z: index === 2 ? 0.82 : index === 5 ? 1.02 : 0.96, duration: 0.62, ease: 'power2.out' }, start)
+        timeline.to(model.rotation,
+          { y: model.rotation.y + Math.PI * (index === 1 ? 1.1 : index === 4 ? 0.8 : 1.65), x: index === 3 ? 0.2 : 0.02, z: index === 2 ? -0.08 : 0, duration: 1.45, ease: 'none' }, start + 0.45)
+
+        if (index === 2) {
+          timeline.to(model.position, { y: 0.24, duration: 0.7, yoyo: true, repeat: 1, ease: 'sine.inOut' }, start + 0.65)
+        }
+        if (index === 3) {
+          timeline.to(model.scale, { x: 1.04, y: 1.04, z: 1.04, duration: 0.55, yoyo: true, repeat: 1, ease: 'sine.inOut' }, start + 0.85)
+        }
+        timeline.to(model.position, { x: -5.4, y: index === 5 ? 0 : -0.2, duration: 0.58, ease: 'power2.in' }, start + 1.62)
+      })
     }, sectionRef)
-  }, [])
+
+    return () => {
+      scrollContext.current?.revert()
+      scrollContext.current = null
+    }
+  }, [modelsReady])
 
   useEffect(() => () => {
     scrollContext.current?.revert()
@@ -90,14 +137,7 @@ export default function CinematicExperience() {
     tourTimer.current = null
     const camera = cameraRef.current
     if (camera) {
-      gsap.to(camera.position, {
-        x: 0,
-        y: 0,
-        z: 6,
-        duration: 0.8,
-        ease: 'power3.inOut',
-        onUpdate: () => camera.lookAt(0, 0, 0),
-      })
+      gsap.to(camera.position, { x: 0, y: 0, z: 6, duration: 0.8, ease: 'power3.inOut', onUpdate: () => camera.lookAt(0, 0, 0) })
     }
   }, [])
 
@@ -105,10 +145,10 @@ export default function CinematicExperience() {
     if (tourTimer.current !== null) window.clearInterval(tourTimer.current)
     let index = 0
     setTourIndex(index)
-    focusFeature(aurelOneFeatures[index])
+    focusFeature(activeFeatures[index])
     tourTimer.current = window.setInterval(() => {
       index += 1
-      if (index >= aurelOneFeatures.length) {
+      if (index >= activeFeatures.length) {
         if (tourTimer.current !== null) window.clearInterval(tourTimer.current)
         tourTimer.current = null
         setTourIndex(null)
@@ -118,7 +158,7 @@ export default function CinematicExperience() {
         return
       }
       setTourIndex(index)
-      focusFeature(aurelOneFeatures[index])
+      focusFeature(activeFeatures[index])
     }, 4200)
   }
 
@@ -126,65 +166,80 @@ export default function CinematicExperience() {
     window.dispatchEvent(new CustomEvent('aurel-scroll-lock', { detail: Boolean(activeFeature) }))
   }, [activeFeature])
 
-  useLayoutEffect(() => () => {
+  useEffect(() => () => {
     if (tourTimer.current !== null) window.clearInterval(tourTimer.current)
   }, [])
 
-  const activeIndex = activeFeature ? aurelOneFeatures.findIndex((feature) => feature.id === activeFeature.id) : -1
   const showPanel = Boolean(activeFeature)
 
   return (
-    <section className="cinematic-section" id="experience" ref={sectionRef} aria-label="Aurel One interactive 3D experience">
+    <section className="cinematic-section" id="experience" ref={sectionRef} aria-label="Aurel Audio six-model 3D experience">
       <div className="cinematic-topline">
-        <div><span className="cinematic-kicker">THE AUREL EXPERIENCE</span><span className="cinematic-divider" /><span className="cinematic-counter">01 / 06</span></div>
+        <div><span className="cinematic-kicker">THE AUREL EXPERIENCE</span><span className="cinematic-divider" /><span className="cinematic-counter">{activeProduct.number} / 06</span></div>
         <span className="cinematic-scroll-hint">SCROLL TO EXPLORE <ArrowDown size={13} /></span>
       </div>
-      <div className="cinematic-copy">
-        <p className="eyebrow">01 — THE EVERYDAY ICON</p>
-        <h2>Aurel <em>One.</em></h2>
-        <p>Made for the moments that matter. Explore the details, from the shape of the earcups to the considered controls.</p>
-        <span className="cinematic-caption">WIRELESS · OVER-EAR · CONCEPT MODEL</span>
+
+      <div className="cinematic-copy" aria-live="polite">
+        <p className="eyebrow">{activeProduct.number} — {choreography[activeIndex].label}</p>
+        <h2>{activeProduct.name.replace(' ', ' ')}<em>.</em></h2>
+        <p>{activeProduct.description} {choreography[activeIndex].move}</p>
+        <span className="cinematic-caption">{activeProduct.category.toUpperCase()} · 3D CONCEPT MODEL</span>
       </div>
+
       <div className="cinematic-stage">
         <div className="stage-glow" />
         <div className="stage-orbit stage-orbit--a" />
         <div className="stage-orbit stage-orbit--b" />
-        <Canvas dpr={[1, 1.6]} camera={{ position: [0, 0, 6], fov: 36 }} gl={{ antialias: true, alpha: true }}>
+        <Canvas dpr={[1, 1.5]} camera={{ position: [0, 0, 6], fov: 36 }} gl={{ antialias: true, alpha: true }}>
           <CameraBridge onReady={handleCameraReady} />
           <ambientLight intensity={1.45} />
           <directionalLight position={[4, 5, 5]} intensity={2.2} />
           <directionalLight position={[-4, 1, -3]} intensity={1.1} color="#b9c9bb" />
           <pointLight position={[0, -2, 4]} intensity={0.45} color="#e7ddc8" />
-          <HeadphoneModel groupRef={modelRef} features={aurelOneFeatures} onSelectFeature={focusFeature} activeFeatureId={activeFeature?.id ?? null} onModelReady={setupScrollAnimation} />
+          {products.map((product, index) => (
+            <HeadphoneModel
+              key={product.id}
+              groupRef={{ current: modelRefs.current[index] } as React.RefObject<Group | null>}
+              features={activeFeatures}
+              onSelectFeature={focusFeature}
+              activeFeatureId={activeFeature?.id ?? null}
+              onModelReady={handleModelReady}
+              modelIndex={index}
+              interactive={index === activeIndex && !showPanel}
+            />
+          ))}
           <OrbitControls enabled={exploreMode && !showPanel} enablePan={false} enableZoom={false} rotateSpeed={0.7} />
         </Canvas>
       </div>
+
       <div className="cinematic-controls">
         <button type="button" className="glass-control" onClick={() => setExploreMode((value) => !value)}><Compass size={15} /> {exploreMode ? 'Exit exploration' : 'Explore features'}</button>
         <button type="button" className="glass-control" onClick={startTour}><RotateCcw size={15} /> Guided feature tour</button>
         <button type="button" className="glass-control" onClick={() => setExploreMode(true)}><span className="rotate-symbol">↻</span> 360° explore</button>
       </div>
+
       <div className="cinematic-product-actions">
-        <button type="button" onClick={() => { addToCart(products[0]); setActionMessage('Aurel One added to your bag') }}><ShoppingBag size={15}/> Add to bag</button>
-        <button type="button" className={isSaved ? 'is-saved' : ''} onClick={() => { toggleWishlist(products[0]); setActionMessage(isSaved ? 'Removed from your wishlist' : 'Aurel One saved to your wishlist') }}><Heart size={15} fill={isSaved ? 'currentColor' : 'none'}/> {isSaved ? 'Saved' : 'Save'}</button>
-        <Link to="/products">Explore products <ArrowRight size={15}/></Link>
+        <button type="button" onClick={() => { addToCart(activeProduct); setActionMessage(`${activeProduct.name} added to your bag`) }}><ShoppingBag size={15}/> Add to bag</button>
+        <button type="button" className={isSaved ? 'is-saved' : ''} onClick={() => { toggleWishlist(activeProduct); setActionMessage(isSaved ? 'Removed from your wishlist' : `${activeProduct.name} saved to your wishlist`) }}><Heart size={15} fill={isSaved ? 'currentColor' : 'none'}/> {isSaved ? 'Saved' : 'Save'}</button>
+        <Link to={`/products/${activeProduct.id}`}>View this model <ArrowRight size={15}/></Link>
         <span className="cinematic-action-message" aria-live="polite">{actionMessage}</span>
       </div>
-      <div className="cinematic-bottomline"><span>DRAG TO ROTATE WHEN EXPLORATION IS ACTIVE</span><span>MODEL 01 / 06 <b>AUREL ONE</b></span></div>
+
+      <div className="cinematic-bottomline"><span>{modelsReady ? 'SCROLL TO MOVE THROUGH ALL SIX MODELS' : 'PREPARING THE SIX-MODEL SCENE'}</span><span>MODEL {activeProduct.number} / 06 <b>{activeProduct.name.toUpperCase()}</b></span></div>
 
       {showPanel && activeFeature && (
         <div className="feature-panel" role="dialog" aria-modal="true" aria-labelledby="feature-title">
-          <div className="feature-panel-top"><span> AUREL ONE / FEATURE {activeFeature.number}</span><button type="button" onClick={closeFeature} aria-label="Close feature panel"><X size={18} /></button></div>
+          <div className="feature-panel-top"><span>{activeProduct.name.toUpperCase()} / FEATURE {activeFeature.number}</span><button type="button" onClick={closeFeature} aria-label="Close feature panel"><X size={18} /></button></div>
           <span className="feature-panel-label">{activeFeature.label}</span>
           <h3 id="feature-title">{activeFeature.title}</h3>
           <p>{activeFeature.description}</p>
           <div className="feature-benefit"><span>WHY IT MATTERS</span><p>{activeFeature.benefit}</p></div>
           <div className="feature-panel-nav">
-            <button type="button" onClick={() => focusFeature(aurelOneFeatures[(activeIndex + aurelOneFeatures.length - 1) % aurelOneFeatures.length])}><ArrowLeft size={15} /> Previous</button>
-            <span>{String(activeIndex + 1).padStart(2, '0')} / 05</span>
-            <button type="button" onClick={() => focusFeature(aurelOneFeatures[(activeIndex + 1) % aurelOneFeatures.length])}>Next <ArrowRight size={15} /></button>
+            <button type="button" onClick={() => focusFeature(activeFeatures[(activeFeatureIndex + activeFeatures.length - 1) % activeFeatures.length])}><ArrowLeft size={15} /> Previous</button>
+            <span>{String(activeFeatureIndex + 1).padStart(2, '0')} / {String(activeFeatures.length).padStart(2, '0')}</span>
+            <button type="button" onClick={() => focusFeature(activeFeatures[(activeFeatureIndex + 1) % activeFeatures.length])}>Next <ArrowRight size={15} /></button>
           </div>
-          {tourIndex !== null && <div className="tour-progress"><span style={{ width: `${((tourIndex + 1) / aurelOneFeatures.length) * 100}%` }} /></div>}
+          {tourIndex !== null && <div className="tour-progress"><span style={{ width: `${((tourIndex + 1) / activeFeatures.length) * 100}%` }} /></div>}
         </div>
       )}
     </section>
