@@ -1,7 +1,7 @@
 import { Canvas, useThree } from '@react-three/fiber'
 import { OrbitControls } from '@react-three/drei'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { ArrowDown, ArrowLeft, ArrowRight, Compass, RotateCcw, X } from 'lucide-react'
+import { ArrowDown, ArrowLeft, ArrowRight, Compass, Heart, RotateCcw, ShoppingBag, X } from 'lucide-react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import type { Group, PerspectiveCamera } from 'three'
@@ -10,7 +10,6 @@ import { aurelOneFeatures, type AurelFeature } from '../data/aurelOneFeatures'
 import { products } from '../data/products'
 import { useAurelStore } from '../store/cartStore'
 import { Link } from 'react-router-dom'
-import { Heart, ShoppingBag } from 'lucide-react'
 
 gsap.registerPlugin(ScrollTrigger)
 
