@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { ArrowDown, ArrowRight, ArrowUpRight, AudioWaveform, Headphones, Menu, ShoppingBag, X } from 'lucide-react'
+import { useState, type CSSProperties } from 'react'
+import { ArrowDown, ArrowRight, ArrowUpRight, AudioWaveform, Menu, ShoppingBag, X } from 'lucide-react'
 import './App.css'
 
 type Product = {
@@ -120,7 +120,7 @@ function App() {
             <article className={`product-card product-card--${product.tone}`} key={product.name}>
               <a className="product-visual" href="#experience" aria-label={`Explore ${product.name}`}>
                 <span className="product-number">{product.number}</span>
-                <div className="product-halo" style={{ '--halo': product.accent } as React.CSSProperties} />
+                <div className="product-halo" style={{ '--halo': product.accent } as CSSProperties} />
                 <HeadphoneArtwork tone={product.tone} small />
                 <span className="product-explore"><ArrowUpRight size={18} /></span>
               </a>
