@@ -1,4 +1,6 @@
 import { useState, type CSSProperties } from 'react'
+import CinematicExperience from './components/CinematicExperience'
+import SmoothScroll from './components/SmoothScroll'
 import { ArrowDown, ArrowRight, ArrowUpRight, AudioWaveform, Menu, ShoppingBag, X } from 'lucide-react'
 import './App.css'
 
@@ -63,7 +65,9 @@ function App() {
   const closeMenu = () => setMenuOpen(false)
 
   return (
-    <main>
+    <>
+      <SmoothScroll />
+      <main>
       <header className="site-header">
         <a className="wordmark" href="#home" onClick={closeMenu} aria-label="Aurel Audio home">AUREL<span>®</span></a>
         <nav className={`main-nav ${menuOpen ? 'main-nav--open' : ''}`} aria-label="Main navigation">
@@ -104,7 +108,9 @@ function App() {
         <div className="hero-side-note">AUREL AUDIO — EST. 2026</div>
       </section>
 
-      <section className="intro-strip" id="experience">
+      <CinematicExperience />
+
+      <section className="intro-strip" id="listening-note">
         <span className="eyebrow">A MORE CONSIDERED LISTENING EXPERIENCE</span>
         <p>Less noise. More <em>meaning.</em></p>
         <span className="intro-mark">A / 001</span>
@@ -150,7 +156,8 @@ function App() {
         <span className="footer-copy">© 2026 AUREL AUDIO. CONCEPT STOREFRONT.</span>
         <a className="back-top" href="#home">BACK TO TOP ↑</a>
       </footer>
-    </main>
+      </main>
+    </>
   )
 }
 
