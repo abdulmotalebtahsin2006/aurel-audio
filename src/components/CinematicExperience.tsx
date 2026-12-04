@@ -33,6 +33,7 @@ const choreography = [
 export default function CinematicExperience() {
   const sectionRef = useRef<HTMLElement>(null)
   const modelRefs = useRef<Array<Group | null>>(Array.from({ length: products.length }, () => null))
+  const groupRefs = useRef(products.map(() => ({ current: null as Group | null })))
   const cameraRef = useRef<PerspectiveCamera | null>(null)
   const [activeIndex, setActiveIndex] = useState(0)
   const [activeFeature, setActiveFeature] = useState<AurelFeature | null>(null)
@@ -199,7 +200,7 @@ export default function CinematicExperience() {
           {products.map((product, index) => (
             <HeadphoneModel
               key={product.id}
-              groupRef={{ current: modelRefs.current[index] } as React.RefObject<Group | null>}
+              groupRef={groupRefs.current[index]}
               features={activeFeatures}
               onSelectFeature={focusFeature}
               activeFeatureId={activeFeature?.id ?? null}
