@@ -3,6 +3,7 @@ import CinematicExperience from './components/CinematicExperience'
 import SmoothScroll from './components/SmoothScroll'
 import { ArrowDown, ArrowRight, ArrowUpRight, AudioWaveform, Menu, ShoppingBag, X } from 'lucide-react'
 import './App.css'
+import './components/cinematic.css'
 
 type Product = {
   name: string

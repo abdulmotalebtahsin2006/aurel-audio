@@ -1,6 +1,6 @@
 import { Canvas, useThree } from '@react-three/fiber'
 import { OrbitControls } from '@react-three/drei'
-import { useCallback, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowDown, ArrowLeft, ArrowRight, Compass, RotateCcw, X } from 'lucide-react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -26,14 +26,15 @@ export default function CinematicExperience() {
   const [exploreMode, setExploreMode] = useState(false)
   const [tourIndex, setTourIndex] = useState<number | null>(null)
   const tourTimer = useRef<number | null>(null)
+  const scrollContext = useRef<gsap.Context | null>(null)
 
   const handleCameraReady = useCallback((camera: PerspectiveCamera) => {
     cameraRef.current = camera
   }, [])
 
-  useLayoutEffect(() => {
-    if (!sectionRef.current || !modelRef.current) return
-    const context = gsap.context(() => {
+  const setupScrollAnimation = useCallback((group: Group) => {
+    if (!sectionRef.current || scrollContext.current) return
+    scrollContext.current = gsap.context(() => {
       const timeline = gsap.timeline({
         scrollTrigger: {
           id: 'aurel-one-cinematic',
@@ -47,12 +48,16 @@ export default function CinematicExperience() {
         },
       })
       timeline
-        .fromTo(modelRef.current!.position, { y: -0.42 }, { y: 0.12, duration: 1, ease: 'none' }, 0)
-        .fromTo(modelRef.current!.rotation, { y: -0.38, x: 0.08 }, { y: Math.PI * 2, x: 0.02, duration: 3, ease: 'none' }, 0)
-        .fromTo(modelRef.current!.scale, { x: 0.78, y: 0.78, z: 0.78 }, { x: 1.02, y: 1.02, z: 1.02, duration: 1.5, ease: 'none' }, 0)
-        .to(modelRef.current!.position, { x: 1.35, duration: 0.8, ease: 'none' }, 2.35)
+        .fromTo(group.position, { y: -0.42 }, { y: 0.12, duration: 1, ease: 'none' }, 0)
+        .fromTo(group.rotation, { y: -0.38, x: 0.08 }, { y: Math.PI * 2, x: 0.02, duration: 3, ease: 'none' }, 0)
+        .fromTo(group.scale, { x: 0.78, y: 0.78, z: 0.78 }, { x: 1.02, y: 1.02, z: 1.02, duration: 1.5, ease: 'none' }, 0)
+        .to(group.position, { x: 1.35, duration: 0.8, ease: 'none' }, 2.35)
     }, sectionRef)
-    return () => context.revert()
+  }, [])
+
+  useEffect(() => () => {
+    scrollContext.current?.revert()
+    scrollContext.current = null
   }, [])
 
   const focusFeature = useCallback((feature: AurelFeature) => {
@@ -110,13 +115,8 @@ export default function CinematicExperience() {
     }, 4200)
   }
 
-  useLayoutEffect(() => {
-    if (!activeFeature) return
-    const previousOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    return () => {
-      document.body.style.overflow = previousOverflow
-    }
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent('aurel-scroll-lock', { detail: Boolean(activeFeature) }))
   }, [activeFeature])
 
   useLayoutEffect(() => () => {
@@ -148,7 +148,7 @@ export default function CinematicExperience() {
           <directionalLight position={[4, 5, 5]} intensity={2.2} />
           <directionalLight position={[-4, 1, -3]} intensity={1.1} color="#b9c9bb" />
           <pointLight position={[0, -2, 4]} intensity={0.45} color="#e7ddc8" />
-          <HeadphoneModel groupRef={modelRef} features={aurelOneFeatures} onSelectFeature={focusFeature} activeFeatureId={activeFeature?.id ?? null} />
+          <HeadphoneModel groupRef={modelRef} features={aurelOneFeatures} onSelectFeature={focusFeature} activeFeatureId={activeFeature?.id ?? null} onModelReady={setupScrollAnimation} />
           <OrbitControls enabled={exploreMode && !showPanel} enablePan={false} enableZoom={false} rotateSpeed={0.7} />
         </Canvas>
       </div>

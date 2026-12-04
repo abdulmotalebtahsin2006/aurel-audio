@@ -1,5 +1,5 @@
 import { Html } from '@react-three/drei'
-import { useMemo, type RefObject } from 'react'
+import { useLayoutEffect, useMemo, type RefObject } from 'react'
 import { CatmullRomCurve3, Group, Vector3 } from 'three'
 import type { AurelFeature } from '../data/aurelOneFeatures'
 
@@ -8,9 +8,14 @@ type Props = {
   features: AurelFeature[]
   onSelectFeature: (feature: AurelFeature) => void
   activeFeatureId: string | null
+  onModelReady: (group: Group) => void
 }
 
-export default function HeadphoneModel({ groupRef, features, onSelectFeature, activeFeatureId }: Props) {
+export default function HeadphoneModel({ groupRef, features, onSelectFeature, activeFeatureId, onModelReady }: Props) {
+  useLayoutEffect(() => {
+    if (groupRef.current) onModelReady(groupRef.current)
+  }, [groupRef, onModelReady])
+
   const bandGeometry = useMemo(() => {
     const curve = new CatmullRomCurve3([
       new Vector3(-1.12, -0.05, 0),
