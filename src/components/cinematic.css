@@ -1,5 +1,5 @@
 .cinematic-section { min-height: 100svh; height: 100svh; max-height: 1000px; position: relative; overflow: hidden; isolation: isolate; background: #eeefe9; color: #202724; }
-.cinematic-topline { position: absolute; z-index: 5; top: 34px; left: 6.1vw; right: 6.1vw; display: flex; justify-content: space-between; align-items: center; color: #7a827a; font-size: 8px; letter-spacing: .16em; }
+.cinematic-topline { position: absolute; z-index: 5; top: 102px; left: 6.1vw; right: 6.1vw; display: flex; justify-content: space-between; align-items: center; color: #7a827a; font-size: 8px; letter-spacing: .16em; }
 .cinematic-topline > div, .cinematic-scroll-hint { display: flex; align-items: center; gap: 15px; }
 .cinematic-divider { width: 30px; height: 1px; background: #a2aaa0; }
 .cinematic-counter { color: #333c35; }
@@ -40,7 +40,7 @@
 .tour-progress span { display: block; height: 100%; background: #879b87; transition: width .35s; }
 @media (max-width: 800px) {
   .cinematic-section { height: 100svh; min-height: 720px; }
-  .cinematic-topline { top: 23px; left: 6vw; right: 6vw; }
+  .cinematic-topline { top: 84px; left: 6vw; right: 6vw; }
   .cinematic-copy { top: 13%; left: 7vw; width: 78%; }
   .cinematic-copy h2 { font-size: clamp(43px, 10vw, 65px); margin: 11px 0 8px; }
   .cinematic-copy > p:not(.eyebrow) { max-width: 290px; font-size: 10px; line-height: 1.6; }
