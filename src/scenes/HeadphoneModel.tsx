@@ -1,6 +1,6 @@
 import { Html } from '@react-three/drei'
 import { useLayoutEffect, useMemo, type RefObject } from 'react'
-import { CatmullRomCurve3, Group, Vector3 } from 'three'
+import { CatmullRomCurve3, Vector3, type Group } from 'three'
 import type { AurelFeature } from '../data/aurelOneFeatures'
 
 type Props = {
