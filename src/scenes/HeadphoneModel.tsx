@@ -8,6 +8,7 @@ type Props = {
   onSelectFeature: (feature: AurelFeature) => void
   activeFeatureId: string | null
   onModelReady: (index: number, group: Group) => void
+  onStudioPartReady: (part: 'band' | 'leftCup' | 'rightCup', group: Group) => void
   modelIndex: number
   interactive: boolean
 }
@@ -21,7 +22,7 @@ const palettes = [
   { shell: '#737b78', metal: '#d2d2c9', cushion: '#303735', accent: '#b9c3b7' },
 ]
 
-export default function HeadphoneModel({ features, onSelectFeature, activeFeatureId, onModelReady, modelIndex, interactive }: Props) {
+export default function HeadphoneModel({ features, onSelectFeature, activeFeatureId, onModelReady, onStudioPartReady, modelIndex, interactive }: Props) {
   const setGroupRef = useCallback((group: Group | null) => {
     if (group) onModelReady(modelIndex, group)
   }, [modelIndex, onModelReady])
@@ -35,23 +36,34 @@ export default function HeadphoneModel({ features, onSelectFeature, activeFeatur
     new Vector3(1.22, 0.92, 0),
     new Vector3(1.12, -0.05, 0),
   ]), [])
+  const setBandRef = useCallback((group: Group | null) => {
+    if (group && modelIndex === 1) onStudioPartReady('band', group)
+  }, [modelIndex, onStudioPartReady])
+  const setLeftCupRef = useCallback((group: Group | null) => {
+    if (group && modelIndex === 1) onStudioPartReady('leftCup', group)
+  }, [modelIndex, onStudioPartReady])
+  const setRightCupRef = useCallback((group: Group | null) => {
+    if (group && modelIndex === 1) onStudioPartReady('rightCup', group)
+  }, [modelIndex, onStudioPartReady])
   const palette = palettes[modelIndex] ?? palettes[0]
   const earcupScale = modelIndex === 2 ? 0.84 : modelIndex === 3 || modelIndex === 4 ? 1.12 : modelIndex === 5 ? 1.04 : 1
   const bandRadius = modelIndex === 1 ? 0.13 : modelIndex === 2 ? 0.075 : 0.105
 
   return (
     <group ref={setGroupRef} position={[0, -0.05, 0]} scale={modelIndex === 2 ? 0.84 : modelIndex === 5 ? 1.02 : 0.92}>
-      <mesh>
-        <tubeGeometry args={[bandCurve, 72, bandRadius, 16, false]} />
-        <meshStandardMaterial color={palette.metal} metalness={0.72} roughness={0.28} />
-      </mesh>
-      <mesh position={[0, 1.42, -0.015]} scale={[0.64, 0.16, 0.16]}>
-        <sphereGeometry args={[1, 32, 20]} />
-        <meshStandardMaterial color={palette.cushion} roughness={0.88} />
-      </mesh>
+      <group ref={setBandRef}>
+        <mesh>
+          <tubeGeometry args={[bandCurve, 72, bandRadius, 16, false]} />
+          <meshStandardMaterial color={palette.metal} metalness={0.72} roughness={0.28} />
+        </mesh>
+        <mesh position={[0, 1.42, -0.015]} scale={[0.64, 0.16, 0.16]}>
+          <sphereGeometry args={[1, 32, 20]} />
+          <meshStandardMaterial color={palette.cushion} roughness={0.88} />
+        </mesh>
+      </group>
 
       {[-1, 1].map((side) => (
-        <group key={side} position={[side * 1.15, -0.2, 0]} scale={earcupScale}>
+        <group key={side} ref={modelIndex === 1 ? (side < 0 ? setLeftCupRef : setRightCupRef) : undefined} position={[side * 1.15, -0.2, 0]} scale={earcupScale}>
           <mesh rotation={[Math.PI / 2, 0, 0]}>
             <cylinderGeometry args={[modelIndex === 2 ? 0.43 : 0.49, modelIndex === 2 ? 0.43 : 0.49, 0.34, 48]} />
             <meshStandardMaterial color={palette.shell} metalness={modelIndex === 5 ? 0.82 : 0.62} roughness={0.3} />
