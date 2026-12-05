@@ -73,6 +73,9 @@ export default function CinematicExperience() {
           invalidateOnRefresh: true,
           onUpdate: (self) => {
             const nextIndex = Math.min(products.length - 1, Math.floor(self.progress * products.length))
+            modelRefs.current.forEach((model, index) => {
+              if (model) model.visible = index === nextIndex
+            })
             setActiveIndex((current) => current === nextIndex ? current : nextIndex)
           },
         },
@@ -100,6 +103,7 @@ export default function CinematicExperience() {
         const start = index * 4.2
         const entry = entryPoints[index]
         const exit = exitPoints[index]
+        model.visible = index === 0
         gsap.set(model.position, entry)
         gsap.set(model.rotation, { x: 0.04, y: index % 2 === 0 ? -0.35 : 0.35, z: 0 })
         gsap.set(model.scale, { x: 0.76, y: 0.76, z: 0.76 })
