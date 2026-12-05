@@ -6,7 +6,7 @@ import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import type { Group, PerspectiveCamera } from 'three'
 import HeadphoneModel from '../scenes/HeadphoneModel'
-import { aurelOneFeatures, type AurelFeature } from '../data/aurelOneFeatures'
+import { productFeatures, type AurelFeature } from '../data/aurelOneFeatures'
 import { products } from '../data/products'
 import { useAurelStore } from '../store/cartStore'
 import { Link } from 'react-router-dom'
@@ -45,7 +45,7 @@ export default function CinematicExperience() {
   const addToCart = useAurelStore((state) => state.addToCart)
   const toggleWishlist = useAurelStore((state) => state.toggleWishlist)
   const activeProduct = products[activeIndex]
-  const activeFeatures = aurelOneFeatures
+  const activeFeatures = productFeatures[activeIndex] ?? productFeatures[0]
   const activeFeatureIndex = activeFeature ? activeFeatures.findIndex((feature) => feature.id === activeFeature.id) : -1
   const isSaved = useAurelStore((state) => state.wishlist.some((item) => item.id === activeProduct.id))
 
