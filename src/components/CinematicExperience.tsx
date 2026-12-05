@@ -66,7 +66,7 @@ export default function CinematicExperience() {
           id: 'aurel-six-model-journey',
           trigger: sectionRef.current,
           start: 'top top',
-          end: '+=9600',
+          end: '+=12000',
           pin: true,
           scrub: 1.8,
           anticipatePin: 1,
