@@ -1,10 +1,9 @@
 import { Html } from '@react-three/drei'
-import { useLayoutEffect, useMemo, type RefObject } from 'react'
+import { useCallback, useMemo } from 'react'
 import { CatmullRomCurve3, Vector3, type Group } from 'three'
 import type { AurelFeature } from '../data/aurelOneFeatures'
 
 type Props = {
-  groupRef: RefObject<Group | null>
   features: AurelFeature[]
   onSelectFeature: (feature: AurelFeature) => void
   activeFeatureId: string | null
@@ -23,9 +22,9 @@ const palettes = [
 ]
 
 export default function HeadphoneModel({ groupRef, features, onSelectFeature, activeFeatureId, onModelReady, modelIndex, interactive }: Props) {
-  useLayoutEffect(() => {
-    if (groupRef.current) onModelReady(modelIndex, groupRef.current)
-  }, [groupRef, modelIndex, onModelReady])
+  const setGroupRef = useCallback((group: Group | null) => {
+    if (group) onModelReady(modelIndex, group)
+  }, [modelIndex, onModelReady])
 
   const bandCurve = useMemo(() => new CatmullRomCurve3([
     new Vector3(-1.12, -0.05, 0),
@@ -41,7 +40,7 @@ export default function HeadphoneModel({ groupRef, features, onSelectFeature, ac
   const bandRadius = modelIndex === 1 ? 0.13 : modelIndex === 2 ? 0.075 : 0.105
 
   return (
-    <group ref={groupRef} position={[0, -0.05, 0]} scale={modelIndex === 2 ? 0.84 : modelIndex === 5 ? 1.02 : 0.92}>
+    <group ref={setGroupRef} position={[0, -0.05, 0]} scale={modelIndex === 2 ? 0.84 : modelIndex === 5 ? 1.02 : 0.92}>
       <mesh>
         <tubeGeometry args={[bandCurve, 72, bandRadius, 16, false]} />
         <meshStandardMaterial color={palette.metal} metalness={0.72} roughness={0.28} />
