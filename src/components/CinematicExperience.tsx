@@ -218,7 +218,6 @@ export default function CinematicExperience() {
           {products.map((product, index) => (
             <HeadphoneModel
               key={product.id}
-              groupRef={undefined}
               features={activeFeatures}
               onSelectFeature={focusFeature}
               activeFeatureId={activeFeature?.id ?? null}
