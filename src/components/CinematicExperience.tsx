@@ -33,7 +33,6 @@ const choreography = [
 export default function CinematicExperience() {
   const sectionRef = useRef<HTMLElement>(null)
   const modelRefs = useRef<Array<Group | null>>(Array.from({ length: products.length }, () => null))
-  const groupRefs = useRef(products.map(() => ({ current: null as Group | null })))
   const cameraRef = useRef<PerspectiveCamera | null>(null)
   const [activeIndex, setActiveIndex] = useState(0)
   const [activeFeature, setActiveFeature] = useState<AurelFeature | null>(null)
@@ -79,20 +78,39 @@ export default function CinematicExperience() {
         },
       })
 
+      const entryPoints: Array<{ x: number; y: number; z: number }> = [
+        { x: -5.2, y: 0, z: 0 },
+        { x: 5.2, y: 1.1, z: 0 },
+        { x: -3.8, y: -2.8, z: 0 },
+        { x: 4.2, y: -2.2, z: 0 },
+        { x: 0, y: 3.8, z: 0 },
+        { x: 5.3, y: 2.4, z: 0 },
+      ]
+      const exitPoints: Array<{ x: number; y: number; z: number }> = [
+        { x: 5.2, y: 0.8, z: 0 },
+        { x: -5.2, y: 1.2, z: 0 },
+        { x: 4.4, y: 2.4, z: 0 },
+        { x: -4.6, y: -2.1, z: 0 },
+        { x: 0, y: -4.2, z: 0 },
+        { x: -5.3, y: 1.8, z: 0 },
+      ]
+
       modelRefs.current.forEach((model, index) => {
         if (!model) return
-        const start = index * 1.95
-        gsap.set(model.position, { x: index === 0 ? 0 : 5.4, y: index === 0 ? -0.12 : 0.22, z: 0 })
+        const start = index * 2.2
+        const entry = entryPoints[index]
+        const exit = exitPoints[index]
+        gsap.set(model.position, entry)
         gsap.set(model.rotation, { x: 0.04, y: index % 2 === 0 ? -0.35 : 0.35, z: 0 })
         gsap.set(model.scale, { x: 0.86, y: 0.86, z: 0.86 })
 
         timeline.fromTo(model.position,
-          { x: index === 0 ? 0 : 5.4, y: index === 0 ? -0.12 : 0.22, z: 0 },
+          { ...entry },
           { x: 0, y: index === 2 ? 0.12 : 0, z: 0, duration: 0.62, ease: 'power2.out' }, start)
         timeline.to(model.scale,
           { x: index === 2 ? 0.82 : index === 5 ? 1.02 : 0.96, y: index === 2 ? 0.82 : index === 5 ? 1.02 : 0.96, z: index === 2 ? 0.82 : index === 5 ? 1.02 : 0.96, duration: 0.62, ease: 'power2.out' }, start)
         timeline.to(model.rotation,
-          { y: model.rotation.y + Math.PI * (index === 1 ? 1.1 : index === 4 ? 0.8 : 1.65), x: index === 3 ? 0.2 : 0.02, z: index === 2 ? -0.08 : 0, duration: 1.45, ease: 'none' }, start + 0.45)
+          { y: model.rotation.y + Math.PI * 3, x: index === 3 ? 0.2 : 0.02, z: index === 2 ? -0.08 : 0, duration: 1.45, ease: 'none' }, start + 0.45)
 
         if (index === 2) {
           timeline.to(model.position, { y: 0.24, duration: 0.7, yoyo: true, repeat: 1, ease: 'sine.inOut' }, start + 0.65)
@@ -100,7 +118,7 @@ export default function CinematicExperience() {
         if (index === 3) {
           timeline.to(model.scale, { x: 1.04, y: 1.04, z: 1.04, duration: 0.55, yoyo: true, repeat: 1, ease: 'sine.inOut' }, start + 0.85)
         }
-        timeline.to(model.position, { x: -5.4, y: index === 5 ? 0 : -0.2, duration: 0.58, ease: 'power2.in' }, start + 1.62)
+        timeline.to(model.position, { ...exit, duration: 0.58, ease: 'power2.in' }, start + 1.62)
       })
     }, sectionRef)
 
@@ -200,7 +218,7 @@ export default function CinematicExperience() {
           {products.map((product, index) => (
             <HeadphoneModel
               key={product.id}
-              groupRef={groupRefs.current[index]}
+              groupRef={undefined}
               features={activeFeatures}
               onSelectFeature={focusFeature}
               activeFeatureId={activeFeature?.id ?? null}
