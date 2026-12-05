@@ -33,6 +33,7 @@ const choreography = [
 export default function CinematicExperience() {
   const sectionRef = useRef<HTMLElement>(null)
   const modelRefs = useRef<Array<Group | null>>(Array.from({ length: products.length }, () => null))
+  const studioPartRefs = useRef<{ band: Group | null; leftCup: Group | null; rightCup: Group | null }>({ band: null, leftCup: null, rightCup: null })
   const cameraRef = useRef<PerspectiveCamera | null>(null)
   const [activeIndex, setActiveIndex] = useState(0)
   const [activeFeature, setActiveFeature] = useState<AurelFeature | null>(null)
@@ -56,6 +57,10 @@ export default function CinematicExperience() {
   const handleModelReady = useCallback((index: number, group: Group) => {
     modelRefs.current[index] = group
     if (modelRefs.current.every(Boolean)) setModelsReady(true)
+  }, [])
+
+  const handleStudioPartReady = useCallback((part: 'band' | 'leftCup' | 'rightCup', group: Group) => {
+    studioPartRefs.current[part] = group
   }, [])
 
   useLayoutEffect(() => {
@@ -115,6 +120,18 @@ export default function CinematicExperience() {
           { x: index === 2 ? 0.82 : index === 5 ? 1.02 : 0.96, y: index === 2 ? 0.82 : index === 5 ? 1.02 : 0.96, z: index === 2 ? 0.82 : index === 5 ? 1.02 : 0.96, duration: 0.62, ease: 'power2.out' }, start)
         timeline.to(model.rotation,
           { y: model.rotation.y + Math.PI * 3, x: index === 3 ? 0.2 : 0.02, z: index === 2 ? -0.08 : 0, duration: 2.85, ease: 'none' }, start + 0.72)
+
+        if (index === 1) {
+          const { band, leftCup, rightCup } = studioPartRefs.current
+          if (band && leftCup && rightCup) {
+            timeline.to(band.position, { y: 2.18, duration: 0.72, ease: 'power2.out' }, start + 1.55)
+            timeline.to(leftCup.position, { x: -1.72, y: -0.34, z: 0.32, duration: 0.72, ease: 'power2.out' }, start + 1.55)
+            timeline.to(rightCup.position, { x: 1.72, y: -0.34, z: 0.32, duration: 0.72, ease: 'power2.out' }, start + 1.55)
+            timeline.to(band.position, { y: 0, duration: 0.62, ease: 'power2.inOut' }, start + 2.72)
+            timeline.to(leftCup.position, { x: -1.15, y: -0.2, z: 0, duration: 0.62, ease: 'power2.inOut' }, start + 2.72)
+            timeline.to(rightCup.position, { x: 1.15, y: -0.2, z: 0, duration: 0.62, ease: 'power2.inOut' }, start + 2.72)
+          }
+        }
 
         if (index === 2) {
           timeline.to(model.position, { y: 0.24, duration: 1.1, yoyo: true, repeat: 1, ease: 'sine.inOut' }, start + 0.65)
@@ -219,6 +236,7 @@ export default function CinematicExperience() {
               onSelectFeature={focusFeature}
               activeFeatureId={activeFeature?.id ?? null}
               onModelReady={handleModelReady}
+              onStudioPartReady={handleStudioPartReady}
               modelIndex={index}
               interactive={index === activeIndex && !showPanel}
             />
