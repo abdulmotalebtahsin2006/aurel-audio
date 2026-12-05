@@ -21,7 +21,7 @@ const palettes = [
   { shell: '#737b78', metal: '#d2d2c9', cushion: '#303735', accent: '#b9c3b7' },
 ]
 
-export default function HeadphoneModel({ groupRef, features, onSelectFeature, activeFeatureId, onModelReady, modelIndex, interactive }: Props) {
+export default function HeadphoneModel({ features, onSelectFeature, activeFeatureId, onModelReady, modelIndex, interactive }: Props) {
   const setGroupRef = useCallback((group: Group | null) => {
     if (group) onModelReady(modelIndex, group)
   }, [modelIndex, onModelReady])
