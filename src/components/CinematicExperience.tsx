@@ -66,9 +66,9 @@ export default function CinematicExperience() {
           id: 'aurel-six-model-journey',
           trigger: sectionRef.current,
           start: 'top top',
-          end: '+=4800',
+          end: '+=9600',
           pin: true,
-          scrub: 1,
+          scrub: 1.8,
           anticipatePin: 1,
           invalidateOnRefresh: true,
           onUpdate: (self) => {
@@ -79,46 +79,46 @@ export default function CinematicExperience() {
       })
 
       const entryPoints: Array<{ x: number; y: number; z: number }> = [
-        { x: -5.2, y: 0, z: 0 },
-        { x: 5.2, y: 1.1, z: 0 },
-        { x: -3.8, y: -2.8, z: 0 },
-        { x: 4.2, y: -2.2, z: 0 },
-        { x: 0, y: 3.8, z: 0 },
-        { x: 5.3, y: 2.4, z: 0 },
+        { x: -9, y: 0, z: 0 },
+        { x: 9, y: 1.2, z: 0 },
+        { x: -8, y: -5.5, z: 0 },
+        { x: 8, y: -5, z: 0 },
+        { x: 0, y: 7, z: 0 },
+        { x: 9, y: 5, z: 0 },
       ]
       const exitPoints: Array<{ x: number; y: number; z: number }> = [
-        { x: 5.2, y: 0.8, z: 0 },
-        { x: -5.2, y: 1.2, z: 0 },
-        { x: 4.4, y: 2.4, z: 0 },
-        { x: -4.6, y: -2.1, z: 0 },
-        { x: 0, y: -4.2, z: 0 },
-        { x: -5.3, y: 1.8, z: 0 },
+        { x: 9, y: 1.4, z: 0 },
+        { x: -9, y: 1.5, z: 0 },
+        { x: 8, y: 5.5, z: 0 },
+        { x: -8, y: -5, z: 0 },
+        { x: 0, y: -7, z: 0 },
+        { x: -9, y: 5, z: 0 },
       ]
 
       modelRefs.current.forEach((model, index) => {
         if (!model) return
-        const start = index * 2.2
+        const start = index * 4.2
         const entry = entryPoints[index]
         const exit = exitPoints[index]
         gsap.set(model.position, entry)
         gsap.set(model.rotation, { x: 0.04, y: index % 2 === 0 ? -0.35 : 0.35, z: 0 })
-        gsap.set(model.scale, { x: 0.86, y: 0.86, z: 0.86 })
+        gsap.set(model.scale, { x: 0.76, y: 0.76, z: 0.76 })
 
         timeline.fromTo(model.position,
           { ...entry },
-          { x: 0, y: index === 2 ? 0.12 : 0, z: 0, duration: 0.62, ease: 'power2.out' }, start)
+          { x: 0, y: index === 2 ? 0.12 : 0, z: 0, duration: 1.05, ease: 'power2.out' }, start)
         timeline.to(model.scale,
           { x: index === 2 ? 0.82 : index === 5 ? 1.02 : 0.96, y: index === 2 ? 0.82 : index === 5 ? 1.02 : 0.96, z: index === 2 ? 0.82 : index === 5 ? 1.02 : 0.96, duration: 0.62, ease: 'power2.out' }, start)
         timeline.to(model.rotation,
-          { y: model.rotation.y + Math.PI * 3, x: index === 3 ? 0.2 : 0.02, z: index === 2 ? -0.08 : 0, duration: 1.45, ease: 'none' }, start + 0.45)
+          { y: model.rotation.y + Math.PI * 3, x: index === 3 ? 0.2 : 0.02, z: index === 2 ? -0.08 : 0, duration: 2.85, ease: 'none' }, start + 0.72)
 
         if (index === 2) {
-          timeline.to(model.position, { y: 0.24, duration: 0.7, yoyo: true, repeat: 1, ease: 'sine.inOut' }, start + 0.65)
+          timeline.to(model.position, { y: 0.24, duration: 1.1, yoyo: true, repeat: 1, ease: 'sine.inOut' }, start + 0.65)
         }
         if (index === 3) {
-          timeline.to(model.scale, { x: 1.04, y: 1.04, z: 1.04, duration: 0.55, yoyo: true, repeat: 1, ease: 'sine.inOut' }, start + 0.85)
+          timeline.to(model.scale, { x: 1.04, y: 1.04, z: 1.04, duration: 0.9, yoyo: true, repeat: 1, ease: 'sine.inOut' }, start + 0.85)
         }
-        timeline.to(model.position, { ...exit, duration: 0.58, ease: 'power2.in' }, start + 1.62)
+        timeline.to(model.position, { ...exit, duration: 0.95, ease: 'power2.in' }, start + 3.25)
       })
     }, sectionRef)
 
@@ -198,13 +198,6 @@ export default function CinematicExperience() {
         <span className="cinematic-scroll-hint">SCROLL TO EXPLORE <ArrowDown size={13} /></span>
       </div>
 
-      <div className="cinematic-copy" aria-live="polite">
-        <p className="eyebrow">{activeProduct.number} — {choreography[activeIndex].label}</p>
-        <h2>{activeProduct.name.replace(' ', ' ')}<em>.</em></h2>
-        <p>{activeProduct.description} {choreography[activeIndex].move}</p>
-        <span className="cinematic-caption">{activeProduct.category.toUpperCase()} · 3D CONCEPT MODEL</span>
-      </div>
-
       <div className="cinematic-stage">
         <div className="stage-glow" />
         <div className="stage-orbit stage-orbit--a" />
@@ -230,17 +223,26 @@ export default function CinematicExperience() {
         </Canvas>
       </div>
 
-      <div className="cinematic-controls">
-        <button type="button" className="glass-control" onClick={() => setExploreMode((value) => !value)}><Compass size={15} /> {exploreMode ? 'Exit exploration' : 'Explore features'}</button>
-        <button type="button" className="glass-control" onClick={startTour}><RotateCcw size={15} /> Guided feature tour</button>
-        <button type="button" className="glass-control" onClick={() => setExploreMode(true)}><span className="rotate-symbol">↻</span> 360° explore</button>
-      </div>
-
-      <div className="cinematic-product-actions">
-        <button type="button" onClick={() => { addToCart(activeProduct); setActionMessage(`${activeProduct.name} added to your bag`) }}><ShoppingBag size={15}/> Add to bag</button>
-        <button type="button" className={isSaved ? 'is-saved' : ''} onClick={() => { toggleWishlist(activeProduct); setActionMessage(isSaved ? 'Removed from your wishlist' : `${activeProduct.name} saved to your wishlist`) }}><Heart size={15} fill={isSaved ? 'currentColor' : 'none'}/> {isSaved ? 'Saved' : 'Save'}</button>
-        <Link to={`/products/${activeProduct.id}`}>View this model <ArrowRight size={15}/></Link>
-        <span className="cinematic-action-message" aria-live="polite">{actionMessage}</span>
+      <div className="cinematic-info-glass" aria-live="polite">
+        <div className="cinematic-product-copy">
+          <p className="eyebrow">{activeProduct.number} — {choreography[activeIndex].label}</p>
+          <h2>{activeProduct.name}<em>.</em></h2>
+          <p className="cinematic-description">{activeProduct.description} {choreography[activeIndex].move}</p>
+          <span className="cinematic-caption">{activeProduct.category.toUpperCase()} · 3D CONCEPT MODEL</span>
+        </div>
+        <div className="cinematic-info-actions">
+          <div className="cinematic-controls">
+            <button type="button" className="glass-control" onClick={() => setExploreMode((value) => !value)}><Compass size={15} /> {exploreMode ? 'Exit exploration' : 'Explore features'}</button>
+            <button type="button" className="glass-control" onClick={startTour}><RotateCcw size={15} /> Guided feature tour</button>
+            <button type="button" className="glass-control" onClick={() => setExploreMode(true)}><span className="rotate-symbol">↻</span> 360° explore</button>
+          </div>
+          <div className="cinematic-product-actions">
+            <button type="button" onClick={() => { addToCart(activeProduct); setActionMessage(`${activeProduct.name} added to your bag`) }}><ShoppingBag size={15}/> Add to bag</button>
+            <button type="button" className={isSaved ? 'is-saved' : ''} onClick={() => { toggleWishlist(activeProduct); setActionMessage(isSaved ? 'Removed from your wishlist' : `${activeProduct.name} saved to your wishlist`) }}><Heart size={15} fill={isSaved ? 'currentColor' : 'none'}/> {isSaved ? 'Saved' : 'Save'}</button>
+            <Link to={`/products/${activeProduct.id}`}>View this model <ArrowRight size={15}/></Link>
+            <span className="cinematic-action-message" aria-live="polite">{actionMessage}</span>
+          </div>
+        </div>
       </div>
 
       <div className="cinematic-bottomline"><span>{modelsReady ? 'SCROLL TO MOVE THROUGH ALL SIX MODELS' : 'PREPARING THE SIX-MODEL SCENE'}</span><span>MODEL {activeProduct.number} / 06 <b>{activeProduct.name.toUpperCase()}</b></span></div>
